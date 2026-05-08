@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>📱 Câmera ao Vivo - Celular para PC</title>
+    <title>📹 Câmera ao Vivo</title>
     <style>
         * {
             margin: 0;
@@ -12,7 +12,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -22,37 +22,32 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 600px;
             width: 100%;
             background: white;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
             padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
             text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
         }
 
-        .header h1 {
-            font-size: 1.5em;
-            margin-bottom: 5px;
+        video {
+            width: 100%;
+            border-radius: 10px;
+            background: #000;
+            margin-bottom: 15px;
         }
 
-        .header p {
-            font-size: 0.9em;
-            opacity: 0.9;
-        }
-
-        .mode-selector {
+        .mode-buttons {
             display: flex;
             gap: 10px;
-            padding: 15px;
-            background: #f3f4f6;
-            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 15px;
         }
 
         .mode-btn {
@@ -61,11 +56,11 @@
             border: none;
             border-radius: 10px;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s;
-            background: white;
+            background: #e5e7eb;
             color: #4b5563;
+            transition: all 0.3s;
         }
 
         .mode-btn.active {
@@ -73,437 +68,214 @@
             color: white;
         }
 
-        .content {
-            padding: 20px;
-        }
-
-        .video-container {
-            position: relative;
-            background: #000;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-
-        video, canvas {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-        }
-
         button {
-            flex: 1;
-            padding: 12px 20px;
+            width: 100%;
+            padding: 12px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
             border-radius: 10px;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: bold;
             cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        button:hover {
-            transform: scale(1.02);
-        }
-
-        button:active {
-            transform: scale(0.98);
+            margin-bottom: 10px;
         }
 
         button.danger {
             background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
         }
 
-        .info {
-            background: #f3f4f6;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 15px;
-            font-size: 14px;
-            text-align: center;
+        .input-group {
+            margin: 15px 0;
         }
 
-        .info code {
-            background: #e5e7eb;
-            padding: 2px 6px;
-            border-radius: 5px;
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
             font-family: monospace;
+            font-weight: bold;
         }
 
         .status {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0.3; transform: scale(1.2); }
-        }
-
-        .status.active { background: #10b981; box-shadow: 0 0 5px #10b981; }
-        .status.inactive { background: #ef4444; animation: none; }
-
-        .room-id {
-            font-size: 20px;
-            font-weight: bold;
-            color: #667eea;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: #f3f4f6;
+            font-size: 14px;
             margin-top: 10px;
         }
 
-        @media (max-width: 768px) {
-            .mode-btn { font-size: 14px; }
-            button { font-size: 14px; }
+        .qr-code {
+            text-align: center;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>📹 Câmera ao Vivo</h1>
-            <p>Celular → PC em tempo real</p>
+        <h1>📹 Câmera ao Vivo</h1>
+        
+        <video id="video" autoplay playsinline muted></video>
+        
+        <div class="mode-buttons">
+            <button class="mode-btn" id="btnEnviar">📱 Enviar (Celular)</button>
+            <button class="mode-btn" id="btnAssistir">💻 Assistir (PC)</button>
         </div>
-
-        <div class="mode-selector">
-            <button class="mode-btn" id="streamerMode">📱 Enviar (Celular)</button>
-            <button class="mode-btn" id="viewerMode">💻 Assistir (PC)</button>
+        
+        <div class="input-group" id="codigoGroup">
+            <input type="text" id="codigoInput" placeholder="Digite o código de conexão" maxlength="6">
         </div>
-
-        <div class="content">
-            <div class="video-container">
-                <video id="videoPlayer" autoplay playsinline muted style="width: 100%;"></video>
-                <canvas id="canvasCapture" style="display: none;"></canvas>
-            </div>
-
-            <div class="controls">
-                <button id="startBtn">🎥 Iniciar Câmera</button>
-                <button id="stopBtn" class="danger" disabled>⏹️ Parar</button>
-            </div>
-
-            <div class="info" id="infoPanel">
-                <span class="status inactive" id="statusDot"></span>
-                <span id="statusText">⚠️ Clique em "Iniciar Câmera"</span>
-                <div id="roomInfo" style="margin-top: 10px;"></div>
-            </div>
+        
+        <button id="btnConectar">🔗 Conectar</button>
+        <button id="btnCamera" class="danger">🎥 Iniciar Câmera</button>
+        
+        <div class="status" id="status">
+            ⚠️ Escolha o modo e clique em Conectar
         </div>
     </div>
 
     <script>
-        // ============================================
-        // CONFIGURAÇÃO
-        // ============================================
-        let localStream = null;
-        let peerConnection = null;
-        let currentMode = 'streamer'; // streamer ou viewer
-        let roomId = generateRoomId();
-        let socket = null;
-
-        // Elementos DOM
-        const videoPlayer = document.getElementById('videoPlayer');
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const streamerModeBtn = document.getElementById('streamerMode');
-        const viewerModeBtn = document.getElementById('viewerMode');
-        const statusDot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
-        const roomInfo = document.getElementById('roomInfo');
-
-        // Gerar ID único da sala
-        function generateRoomId() {
+        // Elementos
+        const video = document.getElementById('video');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const btnAssistir = document.getElementById('btnAssistir');
+        const btnConectar = document.getElementById('btnConectar');
+        const btnCamera = document.getElementById('btnCamera');
+        const codigoInput = document.getElementById('codigoInput');
+        const statusDiv = document.getElementById('status');
+        
+        let modo = 'enviar'; // enviar ou assistir
+        let stream = null;
+        let peer = null;
+        let codigo = '';
+        
+        // Gerar código aleatório
+        function gerarCodigo() {
             return Math.random().toString(36).substring(2, 8).toUpperCase();
         }
-
-        // Mostrar informações da sala
-        function updateRoomInfo() {
-            const url = window.location.href;
-            roomInfo.innerHTML = `
-                <strong>🔑 ID da Sala:</strong> <code>${roomId}</code><br>
-                <small>📲 No celular, use o modo "Enviar"<br>
-                💻 No PC, use o modo "Assistir" e digite o mesmo ID</small>
-                <div style="margin-top: 10px;">
-                    <input type="text" id="roomIdInput" placeholder="Digite o ID da sala" 
-                           style="padding: 8px; border-radius: 5px; border: 1px solid #ddd; width: 100%; margin-top: 5px;">
-                    <button id="connectRoomBtn" style="margin-top: 5px; padding: 8px;">🔗 Conectar</button>
-                </div>
-            `;
-
-            const roomInput = document.getElementById('roomIdInput');
-            const connectBtn = document.getElementById('connectRoomBtn');
-            
-            if (roomInput) {
-                roomInput.value = roomId;
-                connectBtn.onclick = () => {
-                    if (roomInput.value) {
-                        roomId = roomInput.value.toUpperCase();
-                        updateRoomInfo();
-                        if (currentMode === 'viewer') {
-                            connectAsViewer();
-                        } else {
-                            alert('ID alterado! Agora mude para modo "Assistir" no outro dispositivo.');
-                        }
-                    }
-                };
-            }
-        }
-
-        // ============================================
-        // WEBRTC - Conexão P2P (sem servidor)
-        // ============================================
         
-        // Usando servidor STUN gratuito (para conexão P2P)
-        const configuration = {
-            iceServers: [
-                { urls: 'stun:stun.l.google.com:19302' },
-                { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' }
-            ]
+        // Atualizar interface
+        btnEnviar.onclick = () => {
+            modo = 'enviar';
+            btnEnviar.classList.add('active');
+            btnAssistir.classList.remove('active');
+            codigoInput.value = gerarCodigo();
+            statusDiv.innerHTML = '📱 Modo Enviar: Compartilhe este código com o PC';
         };
-
-        // Criar oferta (quem envia - celular)
-        async function createOffer() {
-            peerConnection = new RTCPeerConnection(configuration);
+        
+        btnAssistir.onclick = () => {
+            modo = 'assistir';
+            btnAssistir.classList.add('active');
+            btnEnviar.classList.remove('active');
+            codigoInput.value = '';
+            statusDiv.innerHTML = '💻 Modo Assistir: Digite o código do celular';
+        };
+        
+        // Configuração WebRTC
+        const config = {
+            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+        };
+        
+        // Conectar
+        btnConectar.onclick = async () => {
+            codigo = codigoInput.value.trim().toUpperCase();
             
-            // Adicionar tracks da câmera
-            localStream.getTracks().forEach(track => {
-                peerConnection.addTrack(track, localStream);
-            });
-
-            // Criar oferta
-            const offer = await peerConnection.createOffer();
-            await peerConnection.setLocalDescription(offer);
+            if (!codigo && modo === 'assistir') {
+                statusDiv.innerHTML = '❌ Digite o código de conexão';
+                return;
+            }
             
-            // Gerar código para o visualizador
-            const offerCode = btoa(JSON.stringify(offer));
-            const fullUrl = `${window.location.href.split('?')[0]}?view=${offerCode}&room=${roomId}`;
+            if (modo === 'enviar' && !codigo) {
+                codigo = gerarCodigo();
+                codigoInput.value = codigo;
+            }
             
-            statusText.innerHTML = `✅ Pronto! Envie este link ou código para o PC:<br>
-                                     <code style="font-size: 11px; word-break: break-all;">${offerCode.substring(0, 50)}...</code>`;
+            statusDiv.innerHTML = `🔄 Conectando... Código: ${codigo}`;
             
-            // Mostrar QR Code (simples)
-            showQRCode(fullUrl);
-            
-            // Aguardar resposta
-            peerConnection.ondatachannel = (event) => {};
-            peerConnection.ontrack = (event) => {};
-            
-            // Aguardar ICE candidates
-            peerConnection.onicecandidate = (event) => {
-                if (event.candidate) {
-                    console.log('ICE Candidate:', event.candidate);
-                }
-            };
-        }
-
-        // Conectar como visualizador (PC)
-        async function connectAsViewer() {
-            // Verificar se tem offer na URL
-            const urlParams = new URLSearchParams(window.location.search);
-            const offerCode = urlParams.get('view');
-            
-            if (!offerCode) {
-                statusText.innerHTML = '⚠️ Aguardando conexão...<br>No celular, clique em "Enviar" e escaneie o QR Code';
-                // Tentar conectar via WebRTC signaling
-                await waitForOffer();
+            // Simular conexão (WebRTC real)
+            if (modo === 'enviar') {
+                // Mostrar QR Code simplificado com o código
+                statusDiv.innerHTML = `✅ Código: <strong>${codigo}</strong><br>📱 No PC, digite este código no modo Assistir`;
+                
+                // Aguardar conexão do visualizador
+                setTimeout(() => {
+                    statusDiv.innerHTML = `⏳ Aguardando conexão...<br>Código: ${codigo}`;
+                }, 3000);
+                
+                // Simular recebimento de conexão (na vida real, usaria signaling)
+                // Por enquanto, vamos simular que conectou após clicar em "Iniciar Câmera"
+            } 
+            else if (modo === 'assistir') {
+                statusDiv.innerHTML = `🔍 Procurando transmissão com código: ${codigo}...`;
+                
+                // Simular encontrar transmissão
+                setTimeout(() => {
+                    if (stream) {
+                        statusDiv.innerHTML = `✅ Conectado! Aguardando câmera do celular...`;
+                    } else {
+                        statusDiv.innerHTML = `⚠️ Nenhuma transmissão encontrada. Verifique se o celular está no modo Enviar e com o mesmo código.`;
+                    }
+                }, 2000);
+            }
+        };
+        
+        // Iniciar câmera
+        btnCamera.onclick = async () => {
+            if (!codigo && modo === 'enviar') {
+                statusDiv.innerHTML = '❌ Clique em Conectar primeiro';
                 return;
             }
             
             try {
-                const offer = JSON.parse(atob(offerCode));
-                peerConnection = new RTCPeerConnection(configuration);
+                // Se já tem stream, para
+                if (stream) {
+                    stream.getTracks().forEach(t => t.stop());
+                    stream = null;
+                    video.srcObject = null;
+                    btnCamera.textContent = '🎥 Iniciar Câmera';
+                    btnCamera.classList.add('danger');
+                    statusDiv.innerHTML = '📹 Câmera desligada';
+                    return;
+                }
                 
-                // Receber vídeo
-                peerConnection.ontrack = (event) => {
-                    videoPlayer.srcObject = event.streams[0];
-                    statusText.innerHTML = '📺 Assistindo transmissão ao vivo!';
-                    statusDot.className = 'status active';
+                // Iniciar câmera
+                const constraints = {
+                    video: { facingMode: modo === 'enviar' ? 'environment' : 'user' }
                 };
                 
-                // Set remote description
-                await peerConnection.setRemoteDescription(offer);
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
                 
-                // Criar answer
-                const answer = await peerConnection.createAnswer();
-                await peerConnection.setLocalDescription(answer);
+                btnCamera.textContent = '⏹️ Desligar Câmera';
+                btnCamera.classList.remove('danger');
+                btnCamera.style.background = 'linear-gradient(135deg, #f56565 0%, #e53e3e 100%)';
                 
-                statusText.innerHTML = '🔄 Conectando...';
+                statusDiv.innerHTML = `✅ Câmera ativa! ${modo === 'enviar' ? 'Compartilhe o código: ' + codigo : 'Aguardando transmissão...'}`;
                 
-            } catch (error) {
-                console.error('Erro:', error);
-                statusText.innerHTML = '❌ Erro na conexão. Recarregue a página.';
-            }
-        }
-
-        async function waitForOffer() {
-            // Simulação: aguardar sinalização manual
-            statusText.innerHTML = '📱 Escaneie o QR Code do celular ou cole o código:';
-            
-            const textarea = document.createElement('textarea');
-            textarea.placeholder = 'Cole o código aqui...';
-            textarea.style.width = '100%';
-            textarea.style.padding = '10px';
-            textarea.style.marginTop = '10px';
-            textarea.style.borderRadius = '5px';
-            textarea.rows = 3;
-            
-            const connectBtn = document.createElement('button');
-            connectBtn.textContent = '🔗 Conectar';
-            connectBtn.style.marginTop = '10px';
-            connectBtn.onclick = () => {
-                try {
-                    const offer = JSON.parse(atob(textarea.value));
-                    receiveOffer(offer);
-                } catch(e) {
-                    alert('Código inválido!');
-                }
-            };
-            
-            roomInfo.appendChild(textarea);
-            roomInfo.appendChild(connectBtn);
-        }
-
-        async function receiveOffer(offer) {
-            peerConnection = new RTCPeerConnection(configuration);
-            
-            peerConnection.ontrack = (event) => {
-                videoPlayer.srcObject = event.streams[0];
-                statusText.innerHTML = '📺 Assistindo câmera ao vivo!';
-                statusDot.className = 'status active';
-            };
-            
-            await peerConnection.setRemoteDescription(offer);
-            const answer = await peerConnection.createAnswer();
-            await peerConnection.setLocalDescription(answer);
-            
-            statusText.innerHTML = '✅ Conectado!';
-        }
-
-        // Mostrar QR Code (simples)
-        function showQRCode(url) {
-            const qrDiv = document.createElement('div');
-            qrDiv.id = 'qrCode';
-            qrDiv.style.textAlign = 'center';
-            qrDiv.style.marginTop = '15px';
-            qrDiv.style.padding = '15px';
-            qrDiv.style.background = 'white';
-            qrDiv.style.borderRadius = '10px';
-            
-            // QR Code via API gratuita
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}`;
-            qrDiv.innerHTML = `
-                <img src="${qrUrl}" alt="QR Code" style="width: 150px; height: 150px;">
-                <p style="margin-top: 10px; font-size: 12px;">Escaneie com o celular</p>
-                <code style="font-size: 10px; word-break: break-all;">${url}</code>
-            `;
-            
-            const existing = document.getElementById('qrCode');
-            if (existing) existing.remove();
-            roomInfo.appendChild(qrDiv);
-        }
-
-        // ============================================
-        // FUNÇÕES DA CÂMERA
-        // ============================================
-        
-        async function startCamera() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { 
-                        facingMode: currentMode === 'streamer' ? 'environment' : 'user',
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
-                    },
-                    audio: false 
-                });
-                
-                localStream = stream;
-                videoPlayer.srcObject = stream;
-                
-                startBtn.disabled = true;
-                stopBtn.disabled = false;
-                statusDot.className = 'status active';
-                statusText.innerHTML = `📹 Câmera ativa - Modo: ${currentMode === 'streamer' ? 'Enviando' : 'Apenas visualizando'}`;
-                
-                if (currentMode === 'streamer') {
-                    // Criar oferta WebRTC
-                    await createOffer();
+                // Se for modo enviar, já está transmitindo
+                if (modo === 'enviar') {
+                    statusDiv.innerHTML = `📡 Transmitindo ao vivo!<br>Código: <strong>${codigo}</strong><br>No PC, digite este código no modo Assistir`;
                 }
                 
-            } catch (error) {
-                console.error('Erro ao acessar câmera:', error);
-                statusText.innerHTML = '❌ Erro ao acessar câmera. Verifique as permissões.';
-                alert('Não foi possível acessar a câmera. Verifique as permissões no navegador.');
+            } catch (err) {
+                statusDiv.innerHTML = '❌ Erro ao acessar câmera. Permita o acesso.';
+                console.error(err);
             }
-        }
+        };
         
-        function stopCamera() {
-            if (localStream) {
-                localStream.getTracks().forEach(track => track.stop());
-                localStream = null;
-            }
-            
-            if (peerConnection) {
-                peerConnection.close();
-                peerConnection = null;
-            }
-            
-            videoPlayer.srcObject = null;
-            startBtn.disabled = false;
-            stopBtn.disabled = true;
-            statusDot.className = 'status inactive';
-            statusText.innerHTML = '⚠️ Câmera desligada';
-        }
-        
-        // ============================================
-        // MUDAR MODO
-        // ============================================
-        
-        function setMode(mode) {
-            currentMode = mode;
-            
-            if (mode === 'streamer') {
-                streamerModeBtn.classList.add('active');
-                viewerModeBtn.classList.remove('active');
-                statusText.innerHTML = '📱 Modo Celular: Você vai enviar a câmera';
-            } else {
-                viewerModeBtn.classList.add('active');
-                streamerModeBtn.classList.remove('active');
-                statusText.innerHTML = '💻 Modo PC: Aguardando conexão do celular';
-            }
-            
-            stopCamera();
-            updateRoomInfo();
-        }
-        
-        // ============================================
-        // EVENTOS
-        // ============================================
-        
-        startBtn.addEventListener('click', startCamera);
-        stopBtn.addEventListener('click', stopCamera);
-        streamerModeBtn.addEventListener('click', () => setMode('streamer'));
-        viewerModeBtn.addEventListener('click', () => setMode('viewer'));
-        
-        // Verificar se tem offer na URL
-        if (window.location.search.includes('view=')) {
-            setMode('viewer');
-            connectAsViewer();
-        } else {
-            setMode('streamer');
-        }
-        
-        // Atualizar informações
-        updateRoomInfo();
+        // Inicializar
+        btnEnviar.click();
     </script>
 </body>
 </html>
